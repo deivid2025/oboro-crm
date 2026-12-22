@@ -1,0 +1,71 @@
+# --- Secretos (NUNCA al control de versiones) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- MCP local con tokens (si lo personalizas con secretos en claro) ---
+# .mcp.json se commitea SOLO si usa ${VAR} (sin tokens en claro). Si metes
+# secretos directos, ignóralo y deja únicamente .mcp.json.example.
+# .mcp.json
+
+# --- Dependencias / build (cuando el starter ya tenga app encima) ---
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# --- Logs y temporales ---
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.cache/
+tmp/
+.tmp/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# --- Claude Code: estado local (no compartir) ---
+# La memoria de subagentes (.claude/agent-memory/) SÍ se versiona (es memoria de
+# proyecto compartida con el equipo). La config local de la sesión, no:
+.claude/settings.local.json
+.playwright-mcp/
+.tmp-seed-demo.mjs
+# Bundles de pnpm init-env / pnpm doctor (esbuild)
+.tmp-*.mjs
+.dev-media/
+# Capturas y salidas de los self-tests (p. ej. scripts/e2e-responsive.mjs)
+scratch/
+
+# --- Herramientas y documentos internos de desarrollo ---
+# No forman parte del producto: viven solo en el entorno de trabajo.
+.claude/
+.specify/
+.mcp.json
+.mcp.json.example
+CLAUDE.md
+AGENTS.md
+CHANGELOG.md
+specs/
+docs/bitacora-2.0.md
+docs/plan-1.5-y-2.0.md
+docs/sdd-workflow.md
+docs/three-agent-architecture.md
+docs/mcp-setup.md
+docs/getting-started.md
+docs/screenshots/
+public/oboro-crm.bundle
+
+# CI de GitHub Actions: se sube aparte (el token actual no tiene permiso workflow)
+.github/
+
+# Lockfile de skills de IA del desarrollo interno
+skills-lock.json
