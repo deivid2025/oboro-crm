@@ -11,15 +11,33 @@ import { enabledChannels } from "@/server/channels/enabled";
 import { navKicker } from "@/lib/channels";
 import { avisoIaDe } from "@/server/ai/aviso";
 import { AvisoIaBanner } from "@/components/avisos/aviso-ia";
+import { getDb, schema } from "@/lib/db";
+import { newId } from "@/lib/db/ids";
 
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await getSessionOrNull();
   if (!session) redirect("/login");
+  // Registro de actividad (#117): cada pantalla visitada con sesión deja una
+  // fila, para que el dueño vea quién entró y qué miró (pantalla Actividad).
+  // Fire-and-forget: un fallo del log nunca debe tumbar la vista.
+  const reqHeaders = await headers();
+  const pathname = reqHeaders.get("x-pathname");
+  if (pathname) {
+    void getDb()
+      .insert(schema.activityLog)
+      .values({
+        id: newId("activityLog"),
+        organizationId: session.organizationId,
+        userId: session.userId,
+        path: pathname,
+      })
+      .catch(() => {});
+  }
   const branding = await getBranding(session.organizationId);
   const authSession = await getAuth().api.getSession({
-    headers: await headers(),
+    headers: reqHeaders,
   });
   const theme = normalizeThemePreference(
     (await cookies()).get(THEME_COOKIE)?.value

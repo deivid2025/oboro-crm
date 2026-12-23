@@ -1267,3 +1267,35 @@ export const dispatch = pgTable(
     index("dispatch_status_notbefore_idx").on(t.status, t.notBefore),
   ]
 );
+
+/* ============================================================
+ * Registro de actividad — quién entró y qué pantallas visitó
+ * ============================================================ */
+/**
+ * El dueño de la instancia (y quien le presta la demo a un cliente potencial)
+ * quiere saber qué usuarios iniciaron sesión y qué miraron. Las sesiones ya
+ * viven en la tabla `session` de Better Auth (con IP y user-agent); esta tabla
+ * añade la otra mitad: cada pantalla visitada con sesión activa, una fila por
+ * navegación. Fire-and-forget desde el layout: nunca tumba la vista.
+ */
+export const activityLog = pgTable(
+  "activity_log",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Ruta interna visitada: `/inbox`, `/pipeline`, `/settings/ai`, ... */
+    path: text("path").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    // La lista de la pantalla Actividad: las últimas navegaciones del negocio.
+    index("activity_log_org_created_idx").on(t.organizationId, t.createdAt),
+    // «¿Qué hizo este usuario?» sin escanear su histórico completo.
+    index("activity_log_org_user_idx").on(t.organizationId, t.userId, t.createdAt),
+  ]
+);

@@ -1,4 +1,5 @@
 import {
+  Activity,
   CalendarDays,
   ChartColumn,
   FlaskConical,
@@ -75,11 +76,20 @@ export function appNavGroups({
     { href: "/lab", label: "Laboratorio", icon: FlaskConical }
   );
 
+  const final: NavItem[] = [
+    { href: "/results", label: "Resultados", icon: ChartColumn },
+  ];
+  // Actividad (quién entró y qué miró) es del dueño: un miembro del equipo no
+  // necesita —ni debe— ver el rastro de sus compañeros.
+  if (canConfigure(role)) {
+    final.push({ href: "/actividad", label: "Actividad", icon: Activity });
+  }
+
   return [
     { title: "Trabajo", items: trabajo },
     { title: "Agente", items: agente },
     // 019 — Se mide al final: primero se atiende y se organiza.
-    { items: [{ href: "/results", label: "Resultados", icon: ChartColumn }] },
+    { items: final },
   ];
 }
 

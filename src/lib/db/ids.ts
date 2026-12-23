@@ -35,6 +35,8 @@ const prefixes = {
   dispatch: "dsp",
   // 026 — el aviso de que una conversación se eliminó
   olvido: "olv",
+  // Registro de actividad: pantallas visitadas con sesión activa
+  activityLog: "act",
 } as const;
 
 export type IdKind = keyof typeof prefixes;
