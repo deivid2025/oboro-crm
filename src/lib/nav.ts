@@ -11,7 +11,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { canConfigure } from "@/lib/auth/roles";
+import { canConfigure, isOwner } from "@/lib/auth/roles";
 
 /**
  * #87 — El modelo del menú, separado del componente que lo pinta.
@@ -79,9 +79,9 @@ export function appNavGroups({
   const final: NavItem[] = [
     { href: "/results", label: "Resultados", icon: ChartColumn },
   ];
-  // Actividad (quién entró y qué miró) es del dueño: un miembro del equipo no
-  // necesita —ni debe— ver el rastro de sus compañeros.
-  if (canConfigure(role)) {
+  // Actividad (quién entró y qué miró) es EXCLUSIVA del dueño: ni un admin
+  // ni un miembro del equipo debe ver el rastro de accesos.
+  if (isOwner(role)) {
     final.push({ href: "/actividad", label: "Actividad", icon: Activity });
   }
 

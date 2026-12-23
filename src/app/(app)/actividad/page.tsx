@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
 import { getSessionOrNull } from "@/lib/auth/session";
-import { canConfigure } from "@/lib/auth/roles";
+import { isOwner } from "@/lib/auth/roles";
 import { getDb, schema } from "@/lib/db";
 import { businessTimezone } from "@/server/analytics/period";
 
@@ -76,7 +76,7 @@ export default async function ActividadPage() {
   // resuelve primero.
   const session = await getSessionOrNull();
   if (!session) redirect("/login");
-  if (!canConfigure(session.role)) redirect("/inbox");
+  if (!isOwner(session.role)) redirect("/inbox");
 
   const db = getDb();
   const timezone = await businessTimezone(session.organizationId);

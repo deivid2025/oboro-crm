@@ -12,3 +12,12 @@
 export function canConfigure(role: string | null | undefined): boolean {
   return role === "owner" || role === "admin";
 }
+
+/**
+ * Quién puede VER LA VIGILANCIA de la instancia (pantalla Actividad: quién
+ * entra y qué mira). Es exclusiva del dueño: ni un `admin` ni un `member`
+ * deben ver el rastro de accesos de los demás.
+ */
+export function isOwner(role: string | null | undefined): boolean {
+  return role === "owner";
+}
